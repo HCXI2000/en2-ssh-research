@@ -10,19 +10,23 @@ unit. The board was **not** modified.
 
 ## Files
 
-| File | What it shows |
-| --- | --- |
-| `label-redacted.jpg` | the unit's own label — **barcode and serial number blurred** |
-| `pcb-top.jpg` | whole board, component side (the side that faces the front panel) |
-| `pcb-top-rotated.jpg` | same side, rotated — easier to count the FAKRA row |
-| `pcb-bottom.jpg` | whole board, the other side — this is where the SoC, eMMC, NOR and radio DSP sit |
-| `bt-module-alps-ugkz4b7009b.jpg` | the Bluetooth module's shield marking, legible |
-| `bot_emmc.png` | 4× zoom: the Toshiba eMMC **and** the Spansion NOR next to it |
-| `bot_saf.png` | 3× zoom: the NXP radio DSP |
-| `bot_pmic.png` | 4× zoom: the TI PMIC |
-| `bot_black_chips.png` | 4× zoom: the two large unmarked parts near the PCB silk (power inductors, not flash) |
-| `top_shield.png` | 3× zoom: the shielded module on the component side |
-| `top_connectors.png` | 3× zoom: the dual coax antenna connector and the display FPC |
+| File | Board | What it shows |
+| --- | --- | --- |
+| `label-redacted.jpg` | **this unit** | the unit's own label — **barcode and serial number blurred** |
+| `pcb-top.jpg` | **this unit (no WiFi)** | whole board, component side |
+| `pcb-bottom.jpg` | **this unit (no WiFi)** | the other side — SoC, eMMC, NOR, radio DSP |
+| `bot_emmc.png` | **this unit** | 4× zoom: the Toshiba eMMC **and** the Spansion NOR next to it |
+| `bot_saf.png` | **this unit** | 3× zoom: the NXP radio DSP |
+| `bot_pmic.png` | **this unit** | 4× zoom: the TI PMIC |
+| `bot_black_chips.png` | **this unit** | 4× zoom: the two large unmarked parts (power inductors, not flash) |
+| `top_shield.png` | **this unit** | 3× zoom: the shielded radio module |
+| `top_connectors.png` | **this unit** | 3× zoom: the dual coax antenna connector and the display FPC |
+| `bt-module-alps-ugkz4b7009b.jpg` | **WiFi unit — reference only** | the `UGKZ4B7009B` module marking, legible |
+| `pcb-top-rotated.jpg` | **WiFi unit — reference only** | component side, rotated; the FAKRA row is easier to count |
+
+**Two different boards are documented here.** `pcb-top.jpg` and `pcb-bottom.jpg`
+are the research unit and it has **no WiFi**. The `UGKZ4B7009B` close-up and the
+rotated board shot come from a **WiFi-equipped** unit, included as a comparison.
 
 ---
 
@@ -141,9 +145,13 @@ SHA-256 values held in **RAM** (`hash_Data0..21`) and sets `swe_validflag` only
 after a match (see `docs/05_FLASH_ANALYSIS.md`). Editing the NOR offline produces
 a unit that fails its own integrity check.
 
-### 3. The radio module: `ALPS UGKZ4B7009B` is the WiFi + Bluetooth variant
+### 3. WiFi: `UGKZ4B7009B` is the module a WiFi board carries
 
-The octagonal shielded module on the component side reads:
+**The research unit documented here does NOT have WiFi.** Its radio module has
+not been photographed close enough to read, so its part number is still unknown.
+
+The module marking below comes from a **different, WiFi-equipped** EE0002. It
+reads:
 
 ```
 ALPS
@@ -152,38 +160,34 @@ UGKZ4B7009B
 MADE IN JAPAN
 ```
 
-![ALPS UGKZ4B7009B](bt-module-alps-ugkz4b7009b.jpg)
+![ALPS UGKZ4B7009B — from a WiFi-equipped unit](bt-module-alps-ugkz4b7009b.jpg)
 
-**This is the WiFi + Bluetooth variant.** It is not a Bluetooth-only part — an
-earlier revision of this page said it was, and that was wrong.
+**So `UGKZ4B7009B` is the WiFi + Bluetooth variant**, and it is the part to look
+for if you are trying to add WiFi to a non-WiFi unit. An earlier revision of this
+page wrongly called it Bluetooth-only, and then wrongly called it the module on
+*this* board — both are corrected here.
 
-So on a board carrying `UGKZ4B7009B`:
+### What this means for a CarPlay / wireless-Android-Auto upgrade
 
-- the WiFi radio **is** fitted
-- the Bluetooth radio **is** fitted
-- what may still be missing is the **antenna** and the **coding**
+Comparing the two boards:
 
-That is a very different situation from "no WiFi hardware at all", and it is the
-distinction to check before spending money on anything.
+| | this unit (no WiFi) | WiFi reference board |
+| --- | --- | --- |
+| radio module | not read yet | **`UGKZ4B7009B`** |
+| FAKRA positions | five on the edge | roughly seven, more populated |
 
-**Practical consequence for a CarPlay / wireless-Android-Auto upgrade:**
+**Practical consequence:** the upgrade is not "buy a module, done". You would
+need the module **and** the antenna **and** the coding **and** whatever
+calibration the Linux side expects. Whether a non-WiFi unit is pre-wired for the
+missing coax connector is not known.
 
-1. **Check the module marking first.** If it reads `UGKZ4B7009B`, do not buy a
-   module. Look for the missing antenna and the missing coding instead.
-2. **Check the coax positions.** See §4 — the connector row differs between
-   builds. A populated 7-position row suggests the antennas are meant to be
-   there.
-3. **Check the coding.** `SERVICE_MENUE` being on says nothing about the WiFi
-   feature bits; those live in the vehicle coding and the persistence layer.
+**The open question that would settle it:** the part number on the module of a
+**non-WiFi** board. If you have one and can photograph the shield marking, that
+closes the loop and tells everyone exactly which part to source.
 
-**Still open:** the part number of the **non-WiFi** variant that some EE0002
-units carry. If you have a board with no WiFi and can photograph its module, that
-closes the loop.
+**Warnings if you do replace the module:**
 
-**Warnings if you do end up replacing the module:**
-
-- It is a leadless shielded part. Rework needs hot air and a stencil; there is no
-  socket.
+- Leadless shielded part. Rework needs hot air and a stencil; there is no socket.
 - A different module will need matching **firmware and coding** — the Linux side
   has to have the driver, and the radio subsystem is configured from the
   persistence layer.
