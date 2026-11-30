@@ -87,6 +87,7 @@ docs/
   05_FLASH_ANALYSIS.md        SWDL / bootloader / signature analysis
   06_SECURITY_LEVELS.md       SecurityAccess: what is published, what is not
   07_COMMUNITY.md             prior art, links, what others did
+  08_SUPPLIER_MENU.md         the on-screen service menu — untested, real reach
 tools/
   en2tool.py                  HSFZ/UDS client (sessions, dids, routines, sa, ssh)
   en2_sids.py                 scan every UDS service ID (finds 0x23/0x3D/0xBB)

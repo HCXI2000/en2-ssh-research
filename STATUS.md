@@ -42,6 +42,10 @@ Legend: ✅ confirmed · ⚠️ partially · ❌ ruled out · ❓ untested
 | `A0B0` SSH routine | ❌ as-is | exists in every session, always `NRC 0x33` |
 | FSC write (`31 01 0F 1F 07`) | ❌ as-is | `NRC 0x7E` in sessions 01/02/03/41 |
 | `27 13` / `27 09` / `27 1D` | ❓ | **never tested — see `06_SECURITY_LEVELS.md`** |
+| `27 15` / `27 16` | ❓ | the gate `A0B0` actually needs. Known from FI logs, **never tested by us** (needs a code) |
+| `31 01 A0 F6` | ❓ | read the A0B0 result/status — in the FI sequence, never tested |
+| `31 01 A0 FC` | ❓ | turns debug mode **off**. The issue author ran it successfully (`A0FD` → `00`). **We never tried it** — and if it flips the same bit, its counterpart matters |
+| Feature Installer run | ❓ | never executed; the flow is documented in `06_SECURITY_LEVELS.md` from static analysis + community logs |
 
 ## 4. Flashing
 
@@ -65,6 +69,11 @@ Legend: ✅ confirmed · ⚠️ partially · ❌ ruled out · ❓ untested
 | `sd-daemon` SOME/IP | ⚠️ | reachable only on VLAN 73; needs 802.1Q tagging; `StaticArray::push is full` looks buggy |
 | DLT 3490 | ⚠️ | opens only after coding `TRACE = ext_tracing`; then `ShellEnable=0` limits it |
 | `sshd` / `HDRadio` 3125 | ❌ | both gated by `/run/backdoor` |
+| **Supplier menu** | ❓ | **`SERVICE_MENUE` is ON on this car.** Menu exists, never exercised. See `08_SUPPLIER_MENU.md` |
+| — `DLT Setting` | ❓ | `LoggingMode 1/3` calls `control-dlt-firewall.sh open`. Never selected on the car |
+| — `UART Tool Setting` | ❓ | never explored; could route a console |
+| — `Debug Menu` | ❓ | `DSP_DEBUG_MENU`, `DSP_SPEED_LOCK_SWITCH`, `Survey mode` — untested |
+| — `A15 Trace Recorder` | ❓ | writes trace to USB / uses `/dev/mem` SRAM read — untested |
 
 ## 6. Prior art contact points
 
