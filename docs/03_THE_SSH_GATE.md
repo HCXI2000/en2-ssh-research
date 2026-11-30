@@ -206,6 +206,79 @@ explains a lot of failed attempts by other people.
 
 ## 4. What the flag turns on
 
+See also `10_BACKDOOR_CONSUMERS.md` for the firewall side. This section covers
+the other thing `shadow-odp` does, which the name badly understates.
+
+### `shadow-odp` writes a known root password
+
+`/usr/local/bin/shadow-odp` is 13 824 bytes and is much more than a `mkdir`. Its
+strings and its own usage text describe a small credential-overlay tool:
+
+```
+usage: shadow-odp [options]
+  -h   Show this usage help
+  -V   Show version message
+  -e   Enable Bind
+  -b <directory>      Bind path
+  -u <username>       Target user
+  -m <magic>          Magic code
+  -p <base:offs:len>  ODP info
+```
+
+and the functions it calls itself:
+
+```
+odpfunc_setup_key
+odpfunc_generate_salt
+odpfunc_check_securemode
+odpfunc_bind_shadow
+odpfunc_crypt_key
+odp_check_magic
+odp_copy_binds
+```
+
+The resources it touches:
+
+| String | Meaning |
+| --- | --- |
+| `m4/DebugModeFlag` | the persistence key it reads |
+| `invalid magic(actual=%x, expect=%x)` | it compares a magic value |
+| `/etc/shadow` | the real password file |
+| `/etc/shadow-` | a backup taken first |
+| `$1$` | the `crypt(3)` salt prefix it writes with |
+| `/dev/urandom` | where the salt comes from |
+| `/dev/mem` | it maps physical memory (the `-p base:offs:len` option) |
+| `/run/backdoor` | the marker directory |
+| `/run/shadow` | where it binds the overlay |
+| `mount(%s, %s)` | how it overlays a read-only rootfs |
+
+**Reading it as a whole:** when the debug flag carries the expected magic,
+`shadow-odp`
+
+1. backs up `/etc/shadow` to `/etc/shadow-`,
+2. generates a salt, and writes a **known** `crypt()` hash for a target user,
+3. bind- or loop-mounts that file over `/etc/shadow` so the read-only rootfs does
+   not have to change,
+4. creates `/run/backdoor`, which opens the firewall ports.
+
+**This is where the well-known `root` / `Entry0?Evo!1` credential comes from.**
+It is not a static entry in the shipped image — it is injected at boot, and only
+on a unit in debug mode.
+
+Two consequences worth stating plainly:
+
+- **On a non-debug unit there is no backdoor password, because the hash is never
+  written.** Trying `Entry0?Evo!1` on port 22 of a locked unit proves nothing.
+- **The tool is self-contained and takes the magic on the command line**
+  (`-m <magic>`). Anyone who can run it can create the backdoor without touching
+  the persistence database at all. Running it requires root, which is the only
+  reason this is not a shortcut.
+
+### The firewall side
+
+See `10_BACKDOOR_CONSUMERS.md`: `tcp/22`, `tcp/3125`, the USB HID module load,
+and USB storage losing `noexec`.
+
 Once `0x01147C == 0xBD4AC3A6`, the debug path in `earlystarter` runs. Downstream:
 
 ```
@@ -249,7 +322,8 @@ COMMIT
 exists, connecting to port 22 starts a root sshd.
 
 **Credentials: `root` / `Entry0?Evo!1`.** Independently confirmed by several
-community sources.
+community sources — and now explained: that hash is written into `/etc/shadow` by
+`shadow-odp` at boot (see above), not shipped in the image.
 
 ---
 
