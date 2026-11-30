@@ -1,0 +1,188 @@
+# EN2-SSH — EntryEvo / EntryNav2 root access research
+
+> **Status: UNFINISHED / RESEARCH IN PROGRESS.**
+> This repository documents an attempt to obtain root SSH on a **BMW EntryNav2
+> ("EntryEvo", HU_ENTRYNAV2)** head unit **without** paying for a commercial
+> unlock code and **without** desoldering the flash.
+>
+> **It does not currently work end-to-end.** Everything below is published so
+> that the next person does not have to redo the dead ends.
+
+---
+
+## What this is
+
+A complete, honest write-up of ~40 hours of reversing against a real
+**Magneti Marelli EE0002** (BMW P/N 9875929, HWEL `00005D1E`) head unit, plus
+static analysis of its full firmware image (application rootfs, bootloader
+rootfs, M4 IPU firmware, supplier menu, DLT stack, PIA diagnostic server).
+
+The goal was simple: **get `root@<hu>` over SSH**. The community-verified way to
+do that is to buy a Feature Installer code (~€25) or a commercial tool. This
+project tried every free/software-only route first.
+
+---
+
+## TL;DR — what we know now
+
+| Question | Answer |
+| --- | --- |
+| Is root SSH on EntryEvo possible? | **Yes** — community screenshots show `root@xse-j6-apn-entryevo` |
+| Is there a free public method? | **Not yet published** — we did not find one |
+| How is SSH gated? | `m4/DebugModeFlag` (PCL key) → `earlystarter` → `/tmp/.DebugModeFlag` → `shadow-odp` → `mkdir /run/backdoor` → `sshd.rules` opens tcp/22 |
+| Is the flag a boolean? | **No** — it is a 32-bit magic value **`0xBD4AC3A6`** |
+| Can we write that flag over UDS? | **No path found** (see [04_DEAD_ENDS](docs/04_DEAD_ENDS.md)) |
+| Can we flash a patched `earlystarter`? | **Blocked** — the bootloader verifies per-SWE SHA-256 against RAM-held `hash_DataN` and sets `swe_validflag` only on match |
+| What still looks promising? | **`SecurityAccess` at levels above 3** (`27 13`, `27 09`, `27 1D`) — untested |
+
+---
+
+## The gate, in full
+
+```
+PCL key  m4/DebugModeFlag  (4 bytes, big-endian)
+   │
+   │  read at boot by  /usr/bin/earlystarter → coding_init()
+   │  via dlopen("/usr/local/lib/libhwinfoperscustom.so")
+   │      plugin_get_data("m4/DebugModeFlag", &val, 4)
+   ▼
+global  0x01147C   (must equal 0xBD4AC3A6)
+   │
+   │  Get_DebugModeFlag() @0x0C478 returns it
+   │  three comparison sites: 0xA918, 0xAA9C, 0xAE70
+   ▼
+/tmp/.DebugModeFlag
+   │
+   ▼
+shadow-odp (oneshot service)
+   │
+   ▼
+mkdir /run/backdoor
+   │
+   ▼
+/etc/firewall/sshd.rules  →  iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+/etc/firewall/HDRadio.rules →  iptables -A INPUT -p tcp --dport 3125 -j ACCEPT
+   │
+   ▼
+sshd.socket (socket activated)  →  port 22
+```
+
+Root credentials, once the gate is open: user `root`, password `Entry0?Evo!1`.
+(found in firmware; also independently reported by the community)
+
+**The whole problem reduces to:** make `m4/DebugModeFlag == 0xBD4AC3A6`.
+
+---
+
+## Repository layout
+
+```
+README.md                     you are here
+STATUS.md                     detailed progress table — read this second
+docs/
+  01_UDS_SURFACE.md           every UDS service/routine found on the wire
+  02_FIRMWARE_MAP.md          filesystem, partitions, what lives where
+  03_THE_SSH_GATE.md          the chain above, with file offsets and disassembly
+  04_DEAD_ENDS.md             everything we ruled out — the most useful file
+  05_FLASH_ANALYSIS.md        SWDL / bootloader / signature analysis
+  06_SECURITY_LEVELS.md       SecurityAccess: what is published, what is not
+  07_COMMUNITY.md             prior art, links, what others did
+tools/
+  en2tool.py                  HSFZ/UDS client (sessions, dids, routines, sa, ssh)
+  en2_sids.py                 scan every UDS service ID (finds 0x23/0x3D/0xBB)
+  en2_surface.py              scan sessions / readable DIDs / writable DIDs / routines
+  en2_coding_trace.py         read+write coding block 0x3004 (TRACE → opens DLT)
+  en2_patch_earlystarter.py   apply the 10-byte debug-flag patch + build container
+  en2_flash_container.py      SWDL writer (ported from the NBT-Evo public method)
+  en2_vlan73.py               probe the VLAN 73 / SOME/IP interface
+  nor_analyze.py              analyse a SPI NOR dump
+  mock_en2.py                 offline mock ECU — test tools without a car
+patches/
+  Get_DebugModeFlag.md        exact bytes, before/after, verification
+  woodoo-container.md         the file-copy container format (for NBT-Evo class units)
+```
+
+---
+
+## Quick start (offline, no car)
+
+```bash
+pip install capstone
+python tools/mock_en2.py --flashable          # terminal 1
+python tools/en2tool.py all                   # terminal 2
+python tools/en2_sids.py --focus
+```
+
+The mock server implements the frame format, sessions, L3 seed/key with the real
+EN2 key, and a flash-mode stub. It exists because **a transport bug in
+`en2tool.py` only appeared against the mock**, not against the car.
+
+## Quick start (against a car)
+
+```bash
+# ENET cable between OBD and PC, adapter on 169.254.x.x
+python tools/en2tool.py id            # confirm VIN / SVK / session
+python tools/en2tool.py sessions
+python tools/en2tool.py dids
+python tools/en2_sids.py              # the single most valuable scan
+python tools/en2_surface.py writes
+```
+
+Nothing in `tools/` writes anything by default. `en2_coding_trace.py` and
+`en2_flash_container.py` are dry-run unless `--commit` is passed.
+
+---
+
+## Hardware identified
+
+From the PCB and the label:
+
+| Part | Value |
+| --- | --- |
+| Head unit | Magneti Marelli **EE0002 / EE0002M** |
+| BMW P/N | **9875929** (KO-Gr. 6512) |
+| HWEL | `00005D1E` 002.001.005 |
+| SoC | TI **DRA72x** (A15 + 2x Cortex-M4 IPU) |
+| PMIC | TPS659039 |
+| Ethernet MAC | Micrel **KSZ8851** |
+| Automotive PHY | ALINOVA **INAP375** |
+| Radio DSP | NXP **SAF775x** |
+| SPI NOR | Spansion **S25FL512S** (64 MB) |
+| eMMC | Toshiba **TGBMHGCAL8AB** |
+| PCB silk | `84-37625201-D MAIN L8` |
+
+Firmware: Linux `3.12.25-FR21.0`, Yocto based, hostname `xse-j6-apn-entryevo`.
+CAFD `00001EF6`, BTLD `000034AC` v002_162_001, SWFL `00003BB8` v002_162_001.
+
+---
+
+## Safety
+
+This repository contains material that can **brick a head unit**.
+
+- `en2_flash_container.py` can erase a bootable partition. It is dry-run by default and refuses to proceed unless the bootloader was actually reached.
+- `en2_patch_earlystarter.py` produces a patched **boot-critical binary**. Flash it and the unit may not start. Recovery requires the bootloader, or serial/eMMC access.
+- The coding-block write in `en2_coding_trace.py` modifies vehicle configuration. Back up first.
+
+**You own the hardware, you own the consequences.** See `LICENSE`.
+
+---
+
+## Contributing
+
+The most useful thing you can send is **the output of `en2_sids.py`** from a
+different EntryNav2 unit (any i-level, any region), and the return code of:
+
+```
+27 13        # level 4 — FSC write gate
+27 09        # level 5
+27 1D        # level 15
+```
+
+Those four data points are what we are missing. Open an issue with them.
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE). No warranty, no liability.

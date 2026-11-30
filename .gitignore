@@ -1,0 +1,13 @@
+﻿__pycache__/
+*.pyc
+*.log
+*.json
+!package.json
+.env
+*.bin
+*.img
+*.sal
+*.la
+crops/
+venv/
+.venv/
