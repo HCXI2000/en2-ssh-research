@@ -31,6 +31,34 @@ that mention the derived file `/tmp/.DebugModeFlag`:
 **All ten are readers.** None of them is a writer with a controllable input; the
 key is written by the diagnostic tester over UDS, which is the whole problem.
 
+The unit that does the `mkdir` is worth reading in full, because its ordering is
+informative:
+
+```ini
+[Unit]
+Description=Shadow ODP service
+Wants=dev-mtdblock257.device
+After=dev-mtdblock257.device
+Before=systemd-logind.service iptables-firewall.service
+
+[Service]
+ExecStart=/usr/local/bin/shadow-odp
+Type=oneshot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+```
+
+**The service always runs at boot.** There is no `ConditionPathExists`, no
+trigger, nothing to satisfy — it starts unconditionally and then decides
+internally whether to create `/run/backdoor`. It waits for the NOR device to
+appear and finishes **before `iptables-firewall.service`**, which is why a single
+`mkdir` is enough to change the firewall policy for that boot.
+
+That ordering is also why there is no race to exploit: by the time the firewall
+evaluates its rules, the decision has already been made.
+
 ## 2. The shell scripts
 
 | Script | Uses |
