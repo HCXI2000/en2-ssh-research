@@ -1,4 +1,4 @@
-# EN2-SSH — EntryEvo / EntryNav2 root access research
+﻿# EN2-SSH — EntryEvo / EntryNav2 root access research
 
 > **Status: UNFINISHED / RESEARCH IN PROGRESS.**
 > This repository documents an attempt to obtain root SSH on a **BMW EntryNav2
@@ -157,7 +157,7 @@ From the PCB photographs and the label. Full component map in
 | Radio DSP | NXP **SAF7751HV/205** | `SAF7751HV/205` `KSJ39112` `NXK27J.00` |
 | SPI NOR | Spansion **S25FL512S**, 64 MB | `S25FL512SAGBHI…` `90690104 A` — **SOIC-16** |
 | eMMC | Toshiba **TGBMHGCAL8AB** | `TGBMHGCAL8ABAR` `U05283 JAPAN` `1910KEE` |
-| Radio module | **this unit has no WiFi** | shield marking not read yet |
+| Radio module | **ALPS UGXZGA0019A** — this unit, **no WiFi** | see hardware/ for the WiFi part |
 | PCB silk | `84-37625201-D MAIN L8` | |
 
 Firmware: Linux `3.12.25-FR21.0`, Yocto based, hostname `xse-j6-apn-entryevo`.
@@ -183,11 +183,10 @@ Component side — five FAKRA positions at the top edge, the dual coax AM/FM
 connector bottom left, the 40-pin display FPC bottom centre, and the shielded
 radio module on the right.
 
-**This unit does not have WiFi.** For comparison, a WiFi-equipped EE0002 carries
-an ALPS **`UGKZ4B7009B`** module — see
-[`hardware/README.md`](hardware/README.md#3-wifi-ugkz4b7009b-is-the-module-a-wifi-board-carries),
-which also records the two boards separately.
-
+**This unit does not have WiFi** — its radio module reads
+**ALPS `UGXZGA0019A`**. A WiFi-equipped EE0002 carries **ALPS `UGKZ4B7009B`**
+instead. Both markings, side by side, in
+[`hardware/README.md`](hardware/README.md#3-wifi-vs-non-wifi-the-two-module-part-numbers).
 ![PCB, component side](hardware/pcb-top.jpg)
 
 Other side — where everything that matters for this project lives:

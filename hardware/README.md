@@ -1,4 +1,4 @@
-# Hardware photographs and component map
+﻿# Hardware photographs and component map
 
 Two photographs of a **Magneti Marelli EE0002** EntryNav2 head unit, taken on a
 bench with the case off, plus six enlarged detail crops.
@@ -21,6 +21,7 @@ unit. The board was **not** modified.
 | `bot_black_chips.png` | **this unit** | 4× zoom: the two large unmarked parts (power inductors, not flash) |
 | `top_shield.png` | **this unit** | 3× zoom: the shielded radio module |
 | `top_connectors.png` | **this unit** | 3× zoom: the dual coax antenna connector and the display FPC |
+| `nowifi-module-alps-ugxzga0019a.png` | **this unit (no WiFi)** | the radio module marking, legible — `UGXZGA0019A` |
 | `bt-module-alps-ugkz4b7009b.jpg` | **WiFi unit — reference only** | the `UGKZ4B7009B` module marking, legible |
 | `pcb-top-rotated.jpg` | **WiFi unit — reference only** | component side, rotated; the FAKRA row is easier to count |
 
@@ -145,13 +146,23 @@ SHA-256 values held in **RAM** (`hash_Data0..21`) and sets `swe_validflag` only
 after a match (see `docs/05_FLASH_ANALYSIS.md`). Editing the NOR offline produces
 a unit that fails its own integrity check.
 
-### 3. WiFi: `UGKZ4B7009B` is the module a WiFi board carries
+### 3. WiFi vs non-WiFi: the two module part numbers
 
-**The research unit documented here does NOT have WiFi.** Its radio module has
-not been photographed close enough to read, so its part number is still unknown.
+**Both part numbers are now known.** This is the comparison worth having before
+you buy anything.
 
-The module marking below comes from a **different, WiFi-equipped** EE0002. It
-reads:
+#### This unit — no WiFi
+
+```
+ALPS
+UGXZGA0019A
+93C
+MADE IN JAPAN
+```
+
+![ALPS UGXZGA0019A — non-WiFi unit](nowifi-module-alps-ugxzga0019a.png)
+
+#### WiFi-equipped unit — reference
 
 ```
 ALPS
@@ -160,39 +171,46 @@ UGKZ4B7009B
 MADE IN JAPAN
 ```
 
-![ALPS UGKZ4B7009B — from a WiFi-equipped unit](bt-module-alps-ugkz4b7009b.jpg)
+![ALPS UGKZ4B7009B — WiFi-equipped unit](bt-module-alps-ugkz4b7009b.jpg)
 
-**So `UGKZ4B7009B` is the WiFi + Bluetooth variant**, and it is the part to look
-for if you are trying to add WiFi to a non-WiFi unit. An earlier revision of this
-page wrongly called it Bluetooth-only, and then wrongly called it the module on
-*this* board — both are corrected here.
+| | non-WiFi unit | WiFi unit |
+| --- | --- | --- |
+| module marking | **`UGXZGA0019A`** | **`UGKZ4B7009B`** |
+| Bluetooth | yes | yes |
+| WiFi | **no** | **yes** |
+| lens / antenna port on the can | none visible | none visible |
+
+**So the difference between a WiFi and a non-WiFi EE0002 is one module.**
+`UGXZGA0019A` is the Bluetooth-only part; `UGKZ4B7009B` is the WiFi + Bluetooth
+part.
+
+> Read both marks from photographs at an angle. They are laser-etched into a
+> brushed metal lid and are nearly invisible under direct light — raking light
+> from the side is what makes them legible. The WiFi part in particular was
+> initially misread here, so verify before sourcing.
 
 ### What this means for a CarPlay / wireless-Android-Auto upgrade
 
-Comparing the two boards:
+Swapping `UGXZGA0019A` for `UGKZ4B7009B` supplies the radio. It does **not**
+supply:
 
-| | this unit (no WiFi) | WiFi reference board |
-| --- | --- | --- |
-| radio module | not read yet | **`UGKZ4B7009B`** |
-| FAKRA positions | five on the edge | roughly seven, more populated |
+- **the antenna** — the non-WiFi board's coax row is less populated; whether the
+  missing position is pre-wired on the PCB has not been checked
+- **the firmware feature** — the Linux side must have the driver for this module
+- **the coding** — the WiFi feature bit lives in the vehicle coding and the
+  persistence layer, not in the module
+- **calibration** — RF modules normally ship with per-unit calibration data that
+  has to land in the right place
 
-**Practical consequence:** the upgrade is not "buy a module, done". You would
-need the module **and** the antenna **and** the coding **and** whatever
-calibration the Linux side expects. Whether a non-WiFi unit is pre-wired for the
-missing coax connector is not known.
-
-**The open question that would settle it:** the part number on the module of a
-**non-WiFi** board. If you have one and can photograph the shield marking, that
-closes the loop and tells everyone exactly which part to source.
+**Untested by this project.** Nobody has reported performing this swap. Treat the
+above as a parts-identification result, not a how-to.
 
 **Warnings if you do replace the module:**
 
 - Leadless shielded part. Rework needs hot air and a stencil; there is no socket.
-- A different module will need matching **firmware and coding** — the Linux side
-  has to have the driver, and the radio subsystem is configured from the
-  persistence layer.
 - ALPS families have different pinouts even when the footprint looks identical.
   Check the pad count and the antenna pad position before lifting the part.
+- Keep the old module. If the swap fails you want to be able to put it back.
 
 ### 4. Antenna positions
 
