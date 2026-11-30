@@ -104,12 +104,18 @@ literal `OPT_DEBUG` only appears inside two unrelated shell scripts
 ## 5. Whole-partition replacement
 
 **Why it also fails:** the M4 keeps 32-byte hashes for 21 SWEs in RAM
-(`hash_Data0..21` at `0x827E0290+`), computes the hash of each image at boot,
-compares, and only then sets `swe_validflag` (base `0x827E0000`, magic `0x5A5A`).
+(`hash_Data0..21` at `0x827E0290+`), computes the hash of each image at boot, and
+compares against them. Changing a single byte in a SWE image breaks the hash.
 
-`hash_DataN` and `swe_validflag` are `.bss` — **zero in the firmware image and
-filled at runtime**. There is no persistent file to pre-seed. Changing a single
-byte in a SWE image breaks the hash, and the SWE is not marked valid.
+**Correction to an earlier version of this page:** both tables are
+`SHT_PROGBITS`, not `.bss`. `hash_DataN` is all-zero in the image (it is populated
+at runtime), but `swe_validflag` boots **already set** — the image carries
+`5a 5a 00 00 …` at `0x827E0000`, so bytes 0 and 1 are valid from the first
+instruction. The exact semantics and the code that clears the flag are in
+`05_FLASH_ANALYSIS.md` §3.
+
+**The conclusion is unchanged:** there is no persistent file to pre-seed and no
+diagnostic path to write those RAM words, so a modified SWE is not marked valid.
 
 ---
 
