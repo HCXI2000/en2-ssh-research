@@ -77,9 +77,72 @@ and a missing signature is an explicit error, not a skip.
 
 ### The killer detail
 
-`hash_DataN` and `swe_validflag` are `.bss` — **zero in the image and filled at
-runtime**. The M4 hashes each SWE on boot and compares. There is no persistent
-file to pre-seed, so a modified SWE image cannot be made valid.
+Both live in RAM at `0x827E0000`, but they are **not** the same kind of object, and
+an earlier revision of this page got that wrong. Read out of the ELF section
+headers directly:
+
+| Symbol | Section type | Bytes in the image |
+| --- | --- | --- |
+| `swe_validflag` @ `0x827E0000` | `SHT_PROGBITS` | `5a 5a 00 00 00 00 00 00 00 00 00 00 00 00 00 00` |
+| `hash_Data0` @ `0x827E0290` | `SHT_PROGBITS` | `00 00 00 00 …` (all zero) |
+
+So the **valid flag boots already set** (`0x5A5A`, i.e. byte 0 and byte 1 both
+`0x5A`), and the hash table boots **all zero**. Both are ordinary initialised
+data copied from the image, not zero-filled `.bss`.
+
+The code that touches them, from `.text` at `0x01A814`:
+
+```asm
+0x01A814  push     {r1, r2, r3, r4, r5, lr}
+0x01A816  mov      r5, r0
+0x01A818  ldr      r4, [pc, #0x178]     ; r4 = 0x827E0000  (&swe_validflag)
+0x01A81A  cbnz     r5, #0x1a82a         ; skip if the argument is non-zero
+0x01A81C  movs     r3, #0
+0x01A81E  movs     r0, #0x50
+0x01A820  movs     r1, #4
+0x01A822  adr      r2, #0x280
+0x01A824  strb     r3, [r4]             ; ★ clear byte 0 of the valid flag
+0x01A826  bl       #0xb84e6             ; log
+0x01A82A  ldr      r0, [pc, #0x334]
+0x01A82C  ldrb     r0, [r0]
+0x01A82E  cmp      r0, #0
+0x01A830  beq      #0x1a8cc
+0x01A832  cmp      r5, #0
+0x01A834  beq      #0x1a8cc
+0x01A836  cmp      r5, #1
+0x01A838  bne      #0x1a8c8
+0x01A83A  ldrb     r0, [r4]
+0x01A83C  cmp      r0, #0
+0x01A83E  bne      #0x1a8b2
+```
+
+Three things follow.
+
+1. **The flag is byte-granular.** `strb` clears one byte at a time, and the image
+   has `0x5A` in bytes 0 and 1 and zero in bytes 2 and 3. The natural reading is
+   four independent valid bits, two of which are set on a healthy unit.
+2. **There is a function that clears it, keyed on an argument.** The
+   `cbnz r5` / `cmp r5,#1` structure means the caller passes an index or a
+   partition selector, not a boolean.
+3. **`hash_DataN` is zero at first boot.** A table of zeros cannot be a stored
+   reference. Either the M4 writes the computed digest there on first boot and
+   compares on subsequent boots, or the all-zero pattern means "not yet
+   populated — accept". Both readings are consistent with the observed behaviour
+   that a freshly flashed partition boots once.
+
+**What this does not change:** there is still no way from the diagnostic side to
+set those bytes, because the erase routine (`31 01 FF00`) is gated on the three
+valid flags being in the expected state and returns `NRC 0x22` before any of this
+code is reached (`04_DEAD_ENDS.md`).
+
+### Reproducing
+
+```python
+# section headers are what matter here, not the strings
+# swe_validflag: SHT_PROGBITS  va 0x827E0000  file 0x169000  size 0x10
+open("m4.bin","rb").read()[0x169000:0x169010].hex()
+# -> "5a5a0000000000000000000000000000"
+```
 
 ---
 
