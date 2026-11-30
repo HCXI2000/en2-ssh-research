@@ -32,6 +32,19 @@ C:\Users\HCX\Desktop\BMWEVO\
 C:\BMW\featureinstaller\Feature_Installer.exe   120 MB  ← 拿到码就用这个
 ```
 
+## ★ 一条命令跑完第 1、2 轮
+
+```bash
+python en2_quicktest.py
+```
+
+连通性 + 全服务扫描 + 安全级别探测 + 端口快照，一次跑完，生成
+`en2_quicktest_<时间>.txt` 和 `.json`。最后一段是**中文结论**，可直接贴到 issue。
+
+`--only a|b|c|d|e` 只跑某一阶段。
+
+连不上 6801 时，它会按顺序列出 5 个要检查的地方，而不是抛异常。
+
 ## 一条命令的连通性自检
 
 ```powershell

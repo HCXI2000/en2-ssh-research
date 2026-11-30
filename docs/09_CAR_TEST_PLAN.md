@@ -18,6 +18,21 @@ this repo has been.
 | `en2tool.py` and friends | See `tools/` |
 | **A backup of the current coding** | Required before §4 |
 
+### One command does all of rounds 1 and 2
+
+```bash
+python tools/en2_quicktest.py
+```
+
+It runs the connectivity check, the full UDS service scan, the
+SecurityAccess probe and the port snapshot, then writes
+`en2_quicktest_<time>.txt` plus a matching `.json`. The last section of the
+report is a plain-language verdict you can paste into the issue. Use
+`--only a|b|c|d|e` to run one stage.
+
+If it cannot reach `6801` it prints the five things to check, in order,
+instead of throwing.
+
 Sanity check:
 
 ```bash

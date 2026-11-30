@@ -95,6 +95,7 @@ tools/
   en2tool.py                  HSFZ/UDS client (sessions, dids, routines, sa, ssh)
   en2_sids.py                 scan every UDS service ID (finds 0x23/0x3D/0xBB)
   en2_sa_probe.py             probe each SecurityAccess level and try the L3 key
+  en2_quicktest.py           run rounds 1-2 end to end and write a report
   hsfz_pcap_decode.py         decode a captured FI session into UDS commands
   en2_surface.py              scan sessions / readable DIDs / writable DIDs / routines
   en2_coding_trace.py         read+write coding block 0x3004 (TRACE → opens DLT)
