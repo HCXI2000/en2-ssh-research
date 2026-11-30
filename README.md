@@ -1,4 +1,4 @@
-﻿# EN2-SSH — EntryEvo / EntryNav2 root access research
+# EN2-SSH — EntryEvo / EntryNav2 root access research
 
 > **Status: UNFINISHED / RESEARCH IN PROGRESS.**
 > This repository documents an attempt to obtain root SSH on a **BMW EntryNav2
@@ -140,24 +140,70 @@ Nothing in `tools/` writes anything by default. `en2_coding_trace.py` and
 
 ## Hardware identified
 
-From the PCB and the label:
+From the PCB photographs and the label. Full component map in
+[`hardware/`](hardware/), where every marking below was read off the board.
 
-| Part | Value |
-| --- | --- |
-| Head unit | Magneti Marelli **EE0002 / EE0002M** |
-| BMW P/N | **9875929** (KO-Gr. 6512) |
-| HWEL | `00005D1E` 002.001.005 |
-| SoC | TI **DRA72x** (A15 + 2x Cortex-M4 IPU) |
-| PMIC | TPS659039 |
-| Ethernet MAC | Micrel **KSZ8851** |
-| Automotive PHY | ALINOVA **INAP375** |
-| Radio DSP | NXP **SAF775x** |
-| SPI NOR | Spansion **S25FL512S** (64 MB) |
-| eMMC | Toshiba **TGBMHGCAL8AB** |
-| PCB silk | `84-37625201-D MAIN L8` |
+| Part | Value | Marking read on the board |
+| --- | --- | --- |
+| Head unit | Magneti Marelli **EE0002 / EE0002M** | label |
+| BMW P/N | **9875929** (KO-Gr. 6512) | label |
+| HWEL | `00005D1E` 002.001.005 | label |
+| SoC | TI **DRA72x** (A15 + 2× Cortex-M4 IPU) | under a copper spreader |
+| PMIC | TI **TPS659039** | `TPS659039A2D…` |
+| Ethernet MAC | Micrel **KSZ8851** | — |
+| Automotive PHY | ALINOVA **INAP375** | — |
+| Radio DSP | NXP **SAF7751HV/205** | `SAF7751HV/205` `KSJ39112` `NXK27J.00` |
+| SPI NOR | Spansion **S25FL512S**, 64 MB | `S25FL512SAGBHI…` `90690104 A` — **SOIC-16** |
+| eMMC | Toshiba **TGBMHGCAL8AB** | `TGBMHGCAL8ABAR` `U05283 JAPAN` `1910KEE` |
+| WiFi / BT | shielded module, **antenna connector not fitted** | octagonal can, component side |
+| PCB silk | `84-37625201-D MAIN L8` | |
 
 Firmware: Linux `3.12.25-FR21.0`, Yocto based, hostname `xse-j6-apn-entryevo`.
 CAFD `00001EF6`, BTLD `000034AC` v002_162_001, SWFL `00003BB8` v002_162_001.
+
+### The board
+
+Component side — five FAKRA positions at the top edge, the dual coax AM/FM
+connector bottom left, the 40-pin display FPC bottom centre, and the WiFi/BT
+module on the right with **no antenna connector**.
+
+![PCB, component side](hardware/pcb-top.jpg)
+
+Other side — where everything that matters for this project lives:
+
+![PCB, solder side](hardware/pcb-bottom.jpg)
+
+The eMMC (left) and the 64 MB SPI NOR (right of it, SOIC-16), at 4×:
+
+![eMMC and NOR](hardware/bot_emmc.png)
+
+The radio DSP, `NXP SAF7751HV/205`:
+
+![NXP SAF7751HV/205](hardware/bot_saf.png)
+
+### What is *not* on the board — no UART
+
+**We looked for a debug UART on both faces and found none.**
+
+- No 4-pin (TX / RX / GND / VCC) unpopulated header, on either side.
+- No test points silkscreened `TP`, `UART`, `CON`, `DBG`, or similar. Every
+  copper-ringed circle on the board is a mounting hole.
+- The M4 firmware does configure serial ports (`/uart5`, `/uart2` appear in
+  `m4.bin`), so the UARTs exist — they are simply not brought out to a pad on the
+  outer faces.
+
+**Consequence:** a serial console would need the shield removed and a wire flown
+to a BGA pad, or an inner-layer test point found without schematics. We ruled
+that out as impractical, and it is why this project stayed on the diagnostic
+(ENET / HSFZ) path instead.
+
+### And the NOR does not help either
+
+The `S25FL512SAGBHI` is a 16-pin SOP, so a CH341A clip reaches it. But the NOR
+holds the persistence mirror, **not** the bootloader, and the M4 verifies
+per-SWE SHA-256 values that live in **RAM** (`hash_Data0..21`) before it sets
+`swe_validflag`. Editing the NOR offline produces a unit that fails its own
+integrity check — see [`docs/05_FLASH_ANALYSIS.md`](docs/05_FLASH_ANALYSIS.md).
 
 ---
 
