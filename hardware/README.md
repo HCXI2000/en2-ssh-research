@@ -12,14 +12,55 @@ unit. The board was **not** modified.
 
 | File | What it shows |
 | --- | --- |
+| `label-redacted.jpg` | the unit's own label — **barcode and serial number blurred** |
 | `pcb-top.jpg` | whole board, component side (the side that faces the front panel) |
+| `pcb-top-rotated.jpg` | same side, rotated — easier to count the FAKRA row |
 | `pcb-bottom.jpg` | whole board, the other side — this is where the SoC, eMMC, NOR and radio DSP sit |
+| `bt-module-alps-ugkz4b7009b.jpg` | the Bluetooth module's shield marking, legible |
 | `bot_emmc.png` | 4× zoom: the Toshiba eMMC **and** the Spansion NOR next to it |
 | `bot_saf.png` | 3× zoom: the NXP radio DSP |
 | `bot_pmic.png` | 4× zoom: the TI PMIC |
 | `bot_black_chips.png` | 4× zoom: the two large unmarked parts near the PCB silk (power inductors, not flash) |
-| `top_shield.png` | 3× zoom: the shielded module on the component side — **no antenna connector** |
+| `top_shield.png` | 3× zoom: the shielded module on the component side |
 | `top_connectors.png` | 3× zoom: the dual coax antenna connector and the display FPC |
+
+---
+
+## The label
+
+![Unit label, serial redacted](label-redacted.jpg)
+
+The sticker on the case. The barcode and `S/No.` are blurred on purpose; nothing
+else is altered.
+
+| Field | Value |
+| --- | --- |
+| Group | `BMW Group` |
+| KO-Gr. | `6512` |
+| **P/N** | **`9875929`** |
+| AI | `02` |
+| **Model** | **`EE0002`**, China model **`EE0002M`** |
+| **HWEL** | **`00005D1E 002.001.005`** |
+| Certification | `Certifi. EE001` |
+| **Version** | **`ECE 07DB 49`** |
+| MM P/N | `503551992614` |
+| Date | `24/05/2019` |
+| Power | `14V ⎓ 15A` |
+| FCC ID | `RX2EE0002` |
+| IC No. | `4983A-EE0002` |
+| MSIP | `MSIP-CMM-RX2-EE0002` |
+| Manufacturer | Magneti Marelli S.p.A., Viale A. Borletti 61/63, 20011 Corbetta, Italy |
+| Assembly | `Made in Slovakia`, `NB00121F` |
+| Approvals on the label | `MOST`, `NOM`, `ANATEL`, `PTA`, `TRA`, `NTC`, `MCMC`, `EAC`, `KC`, `Class 1 Laser Product`, `CE`, `E-Mark 10R-05208` |
+
+**Two things worth noting from the label:**
+
+- **The `MOST` logo is present.** Some community reports describe an EE0002 as
+  "no MOST"; this unit is MOST-approved, so do not assume the bus is absent just
+  because the radio is a business/Entry head unit.
+- **`HWEL 00005D1E 002.001.005` matches what the diagnostic session reports**
+  (`22 F1 86` / SVT), which is a useful cross-check that a unit on a bench is the
+  one you think it is.
 
 ---
 

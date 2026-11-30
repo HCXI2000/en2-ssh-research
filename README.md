@@ -161,6 +161,20 @@ From the PCB photographs and the label. Full component map in
 Firmware: Linux `3.12.25-FR21.0`, Yocto based, hostname `xse-j6-apn-entryevo`.
 CAFD `00001EF6`, BTLD `000034AC` v002_162_001, SWFL `00003BB8` v002_162_001.
 
+### The label on the case
+
+Barcode and serial number blurred; everything else untouched.
+
+![Unit label](hardware/label-redacted.jpg)
+
+`P/N 9875929`, `Model EE0002` / `EE0002M`, `HWEL 00005D1E 002.001.005`,
+`Ver. ECE 07DB 49`, `MM PN 503551992614`, `Date 24/05/2019`, `14V 15A`,
+`FCC ID RX2EE0002`, `IC 4983A-EE0002`, `MSIP-CMM-RX2-EE0002`,
+made in Slovakia by Magneti Marelli S.p.A.
+
+Note the **`MOST`** logo: this unit is MOST-approved, so do not assume the bus is
+absent just because it is a business-class head unit.
+
 ### The board
 
 Component side — five FAKRA positions at the top edge, the dual coax AM/FM
