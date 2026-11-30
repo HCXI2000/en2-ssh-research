@@ -141,10 +141,9 @@ SHA-256 values held in **RAM** (`hash_Data0..21`) and sets `swe_validflag` only
 after a match (see `docs/05_FLASH_ANALYSIS.md`). Editing the NOR offline produces
 a unit that fails its own integrity check.
 
-### 3. The radio module is Bluetooth only — this is why there is no WiFi
+### 3. The radio module: `ALPS UGKZ4B7009B` is the WiFi + Bluetooth variant
 
-This is the most useful thing in this directory for anyone who wants CarPlay or
-wireless Android Auto. The octagonal shielded module on the component side is:
+The octagonal shielded module on the component side reads:
 
 ```
 ALPS
@@ -155,36 +154,41 @@ MADE IN JAPAN
 
 ![ALPS UGKZ4B7009B](bt-module-alps-ugkz4b7009b.jpg)
 
-**It is a Bluetooth-only module.** The owner identified it as such; the part
-number is read from the shield, but ALPS does not publish a public datasheet
-under this number, so treat "Bluetooth only, no WiFi" as a strong community
-finding rather than a datasheet fact.
+**This is the WiFi + Bluetooth variant.** It is not a Bluetooth-only part — an
+earlier revision of this page said it was, and that was wrong.
 
-**This, not a missing antenna pigtail, is the real reason a non-WiFi EE0002
-cannot do CarPlay.** The module that would drive a WiFi link is simply not
-fitted. Reported symptoms line up with this:
+So on a board carrying `UGKZ4B7009B`:
 
-- the car shows Bluetooth pairing and hands-free, and nothing else
-- CarPlay activation is refused or produces no usable link
-- there is no U.FL/FAKRA antenna connector near the module, because a
-  Bluetooth-only module has no second radio to feed
+- the WiFi radio **is** fitted
+- the Bluetooth radio **is** fitted
+- what may still be missing is the **antenna** and the **coding**
 
-**Consequence:** the upgrade path is to **replace this module with a
-WiFi+Bluetooth variant**, not to solder an antenna onto it. Which ALPS part is
-the WiFi+BT variant for this board has **not** been established — that is the
-open question. If you know it, an issue or a PR with the markings would be
-genuinely valuable.
+That is a very different situation from "no WiFi hardware at all", and it is the
+distinction to check before spending money on anything.
 
-**Warnings before you try it:**
+**Practical consequence for a CarPlay / wireless-Android-Auto upgrade:**
 
-- The module is a leadless shielded part. Replacing it needs hot air and a
-  stencil; it is not a socket.
-- A different module will almost certainly need matching **firmware and
-  coding** — the Linux side has to have the right driver and calibration, and
-  the Bluetooth/WiFi subsystem is configured from the persistence layer.
-- Board-to-board module pinouts differ between ALPS families even when the
-  footprint looks identical. Check the pad count and the antenna pad position
-  before lifting the part.
+1. **Check the module marking first.** If it reads `UGKZ4B7009B`, do not buy a
+   module. Look for the missing antenna and the missing coding instead.
+2. **Check the coax positions.** See §4 — the connector row differs between
+   builds. A populated 7-position row suggests the antennas are meant to be
+   there.
+3. **Check the coding.** `SERVICE_MENUE` being on says nothing about the WiFi
+   feature bits; those live in the vehicle coding and the persistence layer.
+
+**Still open:** the part number of the **non-WiFi** variant that some EE0002
+units carry. If you have a board with no WiFi and can photograph its module, that
+closes the loop.
+
+**Warnings if you do end up replacing the module:**
+
+- It is a leadless shielded part. Rework needs hot air and a stencil; there is no
+  socket.
+- A different module will need matching **firmware and coding** — the Linux side
+  has to have the driver, and the radio subsystem is configured from the
+  persistence layer.
+- ALPS families have different pinouts even when the footprint looks identical.
+  Check the pad count and the antenna pad position before lifting the part.
 
 ### 4. Antenna positions
 

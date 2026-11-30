@@ -150,7 +150,59 @@ is itself worth knowing.
 
 ---
 
-## 5. The vendor path, for reference
+## 5. What the M4 firmware reveals about level 15
+
+Static analysis of `m4.bin` (the Cortex-M4 IPE image) found **two parallel
+SecurityAccess code paths**, distinguished only by their log strings.
+
+Both strings live in `.text` (VAs `0x189C0` and `0x189F9`), and a pointer to the
+first one sits in the constant table at file offset `0x165D5B`:
+
+```
+file 0x16133  va 0x189C0   "[DebugMode]SecurityAccess_UNLOCKED_LVL_15_GetSeed\n"
+file 0x1616C  va 0x189F9   "[DebugMode]SecurityAccess_UNLOCKED_LVL_15_CompareKey\n"
+file 0x161A0  va 0x18A2D   "[diag]Secur Get Seed[result:%d]\n"
+file 0x161CE  va 0x18A51   "[diag]Secur Compare Key[result:%d]\n"
+```
+
+### What this means
+
+The `[DebugMode]` strings are a **separate logging branch** that only executes
+when debug mode is set, and their name says the level 15 security access is
+**`UNLOCKED`** on that branch — i.e. no key comparison is needed.
+
+This corroborates the commercial-tool behaviour rumoured in the community: the
+"L5 key" is not a magic constant you can extract. **In debug mode, level 15 is
+simply not locked.**
+
+It does **not** give a shortcut, because it is circular:
+
+```
+debug mode ──> level 15 unlocked ──> A0B0
+    ^
+    └── requires m4/DebugModeFlag == 0xBD4AC3A6 (see 03_THE_SSH_GATE.md)
+        and there is no UDS path to write that
+```
+
+So the M4 analysis **confirms the gate**, and confirms that the vendor server is
+not doing anything clever on the device — it is flipping the debug flag.
+
+### Reproducing the analysis
+
+The image is `usr/local/bin/m4.bin` from the bootloader rootfs: a TAR whose first
+member is `dra7-ipu1-fw.xem4`, an ARM ELF at offset `0x200`.
+
+```
+.text      vaddr 0x00004000  file 0x001778  size 0x121054
+.cinit     vaddr 0x00165E18  file 0x163590
+.const     vaddr 0x00125058  file 0x1227D0
+```
+
+Disassemble `.text` as **Thumb** (`CS_MODE_THUMB`); it is 501 133 instructions.
+
+---
+
+## 6. The vendor path, for reference
 
 Feature Installer flow, from static analysis of `Feature_Installer.exe`
 (120 MB .NET single-file bundle):
