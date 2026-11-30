@@ -155,7 +155,7 @@ From the PCB photographs and the label. Full component map in
 | Radio DSP | NXP **SAF7751HV/205** | `SAF7751HV/205` `KSJ39112` `NXK27J.00` |
 | SPI NOR | Spansion **S25FL512S**, 64 MB | `S25FL512SAGBHI…` `90690104 A` — **SOIC-16** |
 | eMMC | Toshiba **TGBMHGCAL8AB** | `TGBMHGCAL8ABAR` `U05283 JAPAN` `1910KEE` |
-| WiFi / BT | shielded module, **antenna connector not fitted** | octagonal can, component side |
+| BT / WiFi module | **ALPS `UGKZ4B7009B` — Bluetooth only, no WiFi** | octagonal can, component side |
 | PCB silk | `84-37625201-D MAIN L8` | |
 
 Firmware: Linux `3.12.25-FR21.0`, Yocto based, hostname `xse-j6-apn-entryevo`.
@@ -164,8 +164,10 @@ CAFD `00001EF6`, BTLD `000034AC` v002_162_001, SWFL `00003BB8` v002_162_001.
 ### The board
 
 Component side — five FAKRA positions at the top edge, the dual coax AM/FM
-connector bottom left, the 40-pin display FPC bottom centre, and the WiFi/BT
-module on the right with **no antenna connector**.
+connector bottom left, the 40-pin display FPC bottom centre, and the radio
+module on the right: an ALPS **`UGKZ4B7009B`**, which is **Bluetooth only and
+has no WiFi**. That module is why a non-WiFi EE0002 cannot do CarPlay — see
+[`hardware/README.md`](hardware/README.md#3-the-radio-module-is-bluetooth-only--this-is-why-there-is-no-wifi).
 
 ![PCB, component side](hardware/pcb-top.jpg)
 

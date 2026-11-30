@@ -100,16 +100,60 @@ SHA-256 values held in **RAM** (`hash_Data0..21`) and sets `swe_validflag` only
 after a match (see `docs/05_FLASH_ANALYSIS.md`). Editing the NOR offline produces
 a unit that fails its own integrity check.
 
-### 3. The WiFi module is present but has no antenna connector
+### 3. The radio module is Bluetooth only — this is why there is no WiFi
 
-The octagonal shielded module on the component side is almost certainly the
-Wi-Fi/Bluetooth combo. It has a full pad array and is populated — but **there is
-no U.FL or FAKRA antenna connector on or next to it.**
+This is the most useful thing in this directory for anyone who wants CarPlay or
+wireless Android Auto. The octagonal shielded module on the component side is:
 
-This matches the widely reported "blanking plate where the WiFi connector should
-be" on non-WiFi EE0002 units. It suggests the antenna connector could be added
-(solder a U.FL/FAKRA pigtail to the module's antenna pad) rather than replacing
-the whole head unit — **but that is a guess from photographs, not verified.**
+```
+ALPS
+UGKZ4B7009B
+9NA
+MADE IN JAPAN
+```
+
+![ALPS UGKZ4B7009B](bt-module-alps-ugkz4b7009b.jpg)
+
+**It is a Bluetooth-only module.** The owner identified it as such; the part
+number is read from the shield, but ALPS does not publish a public datasheet
+under this number, so treat "Bluetooth only, no WiFi" as a strong community
+finding rather than a datasheet fact.
+
+**This, not a missing antenna pigtail, is the real reason a non-WiFi EE0002
+cannot do CarPlay.** The module that would drive a WiFi link is simply not
+fitted. Reported symptoms line up with this:
+
+- the car shows Bluetooth pairing and hands-free, and nothing else
+- CarPlay activation is refused or produces no usable link
+- there is no U.FL/FAKRA antenna connector near the module, because a
+  Bluetooth-only module has no second radio to feed
+
+**Consequence:** the upgrade path is to **replace this module with a
+WiFi+Bluetooth variant**, not to solder an antenna onto it. Which ALPS part is
+the WiFi+BT variant for this board has **not** been established — that is the
+open question. If you know it, an issue or a PR with the markings would be
+genuinely valuable.
+
+**Warnings before you try it:**
+
+- The module is a leadless shielded part. Replacing it needs hot air and a
+  stencil; it is not a socket.
+- A different module will almost certainly need matching **firmware and
+  coding** — the Linux side has to have the right driver and calibration, and
+  the Bluetooth/WiFi subsystem is configured from the persistence layer.
+- Board-to-board module pinouts differ between ALPS families even when the
+  footprint looks identical. Check the pad count and the antenna pad position
+  before lifting the part.
+
+### 4. Antenna positions
+
+The rotated view makes the connector row easier to count:
+
+![Board, rotated](pcb-top-rotated.jpg)
+
+Roughly seven coax positions along the edge (colour-coded housings), the dual
+coax AM/FM block at the opposite end, and the 40-pin display FPC. The exact
+assignment of each FAKRA position to AM/FM/DAB/GPS/Bluetooth was not traced.
 
 ---
 
