@@ -353,21 +353,34 @@ def main():
 
     # 结论
     rep.head("结论（可直接贴到 issue）")
-    hot = rep.data.get("hot_sids", {})
-    unl = rep.data.get("unlocked_levels", [])
-    if hot:
+    hot = rep.data.get("hot_sids")
+    ran_b = rep.data.get("sids_present") is not None
+    unl = rep.data.get("unlocked_levels")
+    if hot is None:
+        if not ran_b:
+            rep.w("  内存读写服务（0x23/0x3D/0xBA/0xBB）：本阶段未运行（--only 跳过了 b）")
+        else:
+            rep.w("  内存读写服务（0x23/0x3D/0xBA/0xBB）：一个都没有")
+        if hot and not ran_b:
+            pass
+    elif hot:
         for k, v in hot.items():
             rep.w("  ★ %s 存在：%s" % (k, v))
         rep.w("  → 下一步：用 0x3D / 0xBB 写 0x01147C = 0xBD4AC3A6")
     else:
         rep.w("  内存读写服务（0x23/0x3D/0xBA/0xBB）：一个都没有")
-    if unl:
+
+    if unl is None:
+        rep.w("  SecurityAccess：本阶段未运行（--only 跳过了 c）")
+    elif unl:
         rep.w("  ★ SecurityAccess 已解锁级别：%s" % unl)
         rep.w("  → 下一步：31 01 A0 B0 后查 tcp/22")
     else:
         rep.w("  SecurityAccess：没有任何级别用 L3 密钥解锁")
+
     rep.w()
-    rep.w("  如果两项都是否 —— 就只能等 Feature Installer 的码了。")
+    if hot == {} and unl == []:
+        rep.w("  两项都是否 —— 只能等 Feature Installer 的码了。")
 
     stem = "en2_quicktest_%s" % time.strftime("%Y%m%d_%H%M%S")
     txt, js = rep.save(stem)

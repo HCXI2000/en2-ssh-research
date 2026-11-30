@@ -103,7 +103,7 @@ tools/
   en2_flash_container.py      SWDL writer (ported from the NBT-Evo public method)
   en2_vlan73.py               probe the VLAN 73 / SOME/IP interface
   nor_analyze.py              analyse a SPI NOR dump
-  mock_en2.py                 offline mock ECU — test tools without a car
+  mock_en2.py                 offline mock ECU — normal / --flashable / --win
 hardware/
   README.md                   board photos, component map, what is NOT on the PCB
   pcb-top.jpg / pcb-bottom.jpg

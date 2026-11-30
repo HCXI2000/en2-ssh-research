@@ -18,6 +18,43 @@ this repo has been.
 | `en2tool.py` and friends | See `tools/` |
 | **A backup of the current coding** | Required before §4 |
 
+### Preview what success looks like, without a car
+
+`tools/mock_en2.py` simulates the diagnostic endpoint on
+`127.0.0.1:6801`. It has three modes:
+
+| flag | simulates |
+| --- | --- |
+| *(none)* | an ordinary locked unit: no `0x23`, no `0x27` levels, `A0B0` -> `NRC 31` |
+| `--flashable` | a unit that will enter the bootloader and accept L3 |
+| **`--win`** | **a unit where the path succeeded** |
+
+`--win` is the useful one before you go to the car. It implements `0x23`,
+`0x3D`, `0xBA`, `0xBB`, hands out seeds for levels 10 / 11 / 15, accepts the
+L3 signature, and lets `31 01 A0 B0` return a positive response.
+
+```bash
+# terminal 1
+python tools/mock_en2.py --win
+# terminal 2
+python tools/en2_quicktest.py --ip 127.0.0.1
+```
+
+You get, in order:
+
+```
+level 11  seed: 67 15 a1 b2 c3 d4 e5 f6 07 18
+          key : 67 16   <- unlocked
+31 01 A0 B0  -> 71 01 A0 B0
+31 03 A0 F6  -> 71 03 A0 F6 01
+31 01 A0 FD  -> 71 01 A0 FD 01
+hot SIDs: 0x23 0x3D 0xBA 0xBB all present
+```
+
+**That is the shape of a win.** When you run the same command against the
+real unit, anything less than this is a no. Comparing against this output is
+faster and less ambiguous than interpreting raw hex in the car.
+
 ### One command does all of rounds 1 and 2
 
 ```bash
