@@ -1,4 +1,4 @@
-# EN2-SSH — EntryEvo / EntryNav2 root access research
+﻿# EN2-SSH — EntryEvo / EntryNav2 root access research
 
 > **Status: UNFINISHED / RESEARCH IN PROGRESS.**
 > This repository documents an attempt to obtain root SSH on a **BMW EntryNav2
@@ -98,6 +98,10 @@ tools/
   en2_vlan73.py               probe the VLAN 73 / SOME/IP interface
   nor_analyze.py              analyse a SPI NOR dump
   mock_en2.py                 offline mock ECU — test tools without a car
+hardware/
+  README.md                   board photos, component map, what is NOT on the PCB
+  pcb-top.jpg / pcb-bottom.jpg
+  bot_*.png top_*.png          enlarged detail crops
 patches/
   Get_DebugModeFlag.md        exact bytes, before/after, verification
   woodoo-container.md         the file-copy container format (for NBT-Evo class units)

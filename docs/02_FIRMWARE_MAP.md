@@ -22,16 +22,20 @@ are hunting for the next foothold.
 
 ## Silicon
 
-| Part | Marking |
-| --- | --- |
-| SoC | TI **DRA72x** (A15 + 2× Cortex-M4 IPU) |
-| PMIC | **TPS659039** |
-| Ethernet MAC | Micrel **KSZ8851** |
-| Automotive PHY | ALINOVA **INAP375** |
-| Radio DSP | NXP **SAF775x** |
-| SPI NOR | Spansion **S25FL512S**, 64 MB |
-| eMMC | Toshiba **TGBMHGCAL8AB** |
-| PCB silk | `84-37625201-D MAIN L8` |
+Read off the board: see [`hardware/`](../hardware/) for the photographs and the
+full component map.
+
+| Part | Marking on the board | Notes |
+| --- | --- | --- |
+| SoC | *under a copper spreader* | TI **DRA72x** (A15 + 2× Cortex-M4 IPU) |
+| PMIC | `TPS659039A2D…` | TI TPS659039 |
+| Ethernet MAC | — | Micrel **KSZ8851** |
+| Automotive PHY | — | ALINOVA **INAP375** |
+| Radio DSP | `NXP SAF7751HV/205` `KSJ39112` `NXK27J.00` | NXP SAF775x |
+| SPI NOR | `S25FL512SAGBHI…` `SPANSION` `90690104 A` | 64 MB, **SOIC-16** |
+| eMMC | `TGBMHGCAL8ABAR` `U05283 JAPAN` `1910KEE` | Toshiba, BGA-153 |
+| WiFi/BT | octagonal shielded module, **no antenna connector fitted** | see hardware notes |
+| PCB silk | `84-37625201-D  MAIN L8` | board revision |
 
 ---
 
