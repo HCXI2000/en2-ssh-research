@@ -47,6 +47,72 @@ through a device abbreviated `ndh` (`NOR device file open success`,
 **The key we need is `m4/DebugModeFlag`.** The `m4/` prefix is a namespace
 inside the same database — the M4 core's settings are not stored separately.
 
+### The layer under `plugin_get_data`
+
+`earlystarter` does not touch the database directly; it `dlopen`s
+`/usr/local/lib/libhwinfoperscustom.so.7.0.0` (49 504 bytes) and calls
+`plugin_get_data`. That plugin is the whole persistence backend, and its own
+symbol table shows the stack:
+
+```
+pclKeyReadData / pclKeyWriteData          libpersistence_client_library.so.7
+        ↓
+plugin_get_data / plugin_set_data         plugin.c side of the .so
+plugin_delete_data / plugin_clear_all_data
+plugin_create_backup / plugin_get_backup / plugin_restore_backup
+        ↓
+wubSysConfigCore_GetData
+wubSysConfigCore_GetData_Persistency_A15
+wubSysConfigCore_GetData_Persistency_A15_Key        ← read one key
+wubSysConfigCore_SetData_Persistency_A15_Key        ← write one key
+wubSysConfigCore_KeyValueFileRead
+wubSysConfigCore_KeyValueFileWrite
+wubSysConfigCore_Persistency_A15_CRCchk
+wubSysConfigCore_Persistency_A15_Areachk
+wubSysConfigCore_KeyValueOffset
+M4_Crc16_Calculation
+        ↓
+open / read / write / msync / shm_open / ftruncate / mmap
+```
+
+Two things matter here.
+
+1. **`shm_open` is imported.** The key-value file write goes through a POSIX
+   shared-memory segment, then `msync`/`ftruncate`/`write` to the file. So the live
+   database is partly a shared-memory object, not only a file.
+2. **A full key API exists** — `persComDbWriteKey`, `persComDbReadKey`,
+   `persComDbDeleteKey`, `persComDbGetKeysList`,
+   `persComDbGetSizeKeysList`. The functions to write an arbitrary key are present
+   and exported. Nothing about the storage format is secret.
+
+**What is missing is a caller.** The API is there; no reachable process passes it a
+key we control. See `11_ROUTINE_DISPATCH.md`.
+
+### The key namespaces
+
+Key names are `domain/Name`. Confirmed from error strings and log format
+specifiers in shipping binaries:
+
+```
+coding/HMI
+coding/NAVIGATION
+coding/AUDIO_TUNER_TRAFFIC
+CSM4/OperationMode
+APN/ModelVariant
+LocalTimeOffset/valid
+m4/DebugModeFlag          ← the one we need
+```
+
+The key format string in the client library is `0x%08X/%s/%s`, i.e. a 32-bit
+handle, a domain, and a name.
+
+**`CSM4/` is the same prefix as `CheckHeader_CSM4_UpdatePersistency`** — the MOST
+function block `PersistencyManager` listens on (`10_BACKDOOR_CONSUMERS.md`). That
+is the likely route by which M4-side settings reach the A15 database: the M4
+sends `CSM4_UpdatePersistency` with a partition number, and `PersistencyManager`
+persists whatever is in the shared database. **Not traced end-to-end; inferred
+from the matching prefix and the `partitionNo:` log line.**
+
 ---
 
 ## 2. Who reads it
