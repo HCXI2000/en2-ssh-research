@@ -90,6 +90,7 @@ docs/
   08_SUPPLIER_MENU.md         the on-screen service menu — untested, real reach
   09_CAR_TEST_PLAN.md         what to run on the car, in order, with interpretation
   10_BACKDOOR_CONSUMERS.md    everything /run/backdoor unlocks, plus filesystem facts
+  11_ROUTINE_DISPATCH.md     where A0B0 is (not) dispatched - a negative result worth having
 tools/
   en2tool.py                  HSFZ/UDS client (sessions, dids, routines, sa, ssh)
   en2_sids.py                 scan every UDS service ID (finds 0x23/0x3D/0xBB)
