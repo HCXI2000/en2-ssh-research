@@ -118,8 +118,8 @@ have (`tools/../nbtkit/l3_en2.json`), and reports the outcome.
 If level 11 unlocks, immediately:
 
 ```bash
-python tools/en2tool.py raw --uds "31 01 A0 B0"
-python tools/en2tool.py raw --uds "31 03 A0 F6"
+python tools/en2tool.py raw "31 01 A0 B0"
+python tools/en2tool.py raw "31 03 A0 F6"
 ```
 
 then check `tcp/22` on both `169.254.1.0` and the gateway address.
@@ -215,7 +215,7 @@ Feature Installer opens SSH only for the duration of its own run. Prepare a
 second terminal with:
 
 ```bash
-python tools/en2tool.py raw --uds "31 01 A0 B0"
+python tools/en2tool.py raw "31 01 A0 B0"
 ```
 
 and be ready to hit it the moment the installer reports success.
@@ -241,12 +241,12 @@ iptables -F
 If the unit ends up in a strange state:
 
 ```bash
-python tools/en2tool.py raw --uds "10 03"
-python tools/en2tool.py raw --uds "31 01 0F0C 00"
-python tools/en2tool.py raw --uds "31 01 1003 00"
-python tools/en2tool.py raw --uds "28 00 01"
-python tools/en2tool.py raw --uds "85 01"
-python tools/en2tool.py raw --uds "10 01"
+python tools/en2tool.py raw "10 03"
+python tools/en2tool.py raw "31 01 0F0C 00"
+python tools/en2tool.py raw "31 01 1003 00"
+python tools/en2tool.py raw "28 00 01"
+python tools/en2tool.py raw "85 01"
+python tools/en2tool.py raw "10 01"
 ```
 
 `31 01 0F0C 00` (EnergyMode off) is the single most effective line.

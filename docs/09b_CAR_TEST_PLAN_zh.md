@@ -115,11 +115,11 @@ python en2_surface.py routines
 ## 2.1 依次请求各种级别的种子
 
 ```bash
-python en2tool.py raw --uds "10 03"
-python en2tool.py raw --uds "27 13"     # 第 10 级
-python en2tool.py raw --uds "27 15"     # 第 11 级 ← SSH 的关口
-python en2tool.py raw --uds "27 1D"     # 第 15 级
-python en2tool.py raw --uds "27 09"     # 第 5 级
+python en2tool.py raw "10 03"
+python en2tool.py raw "27 13"     # 第 10 级
+python en2tool.py raw "27 15"     # 第 11 级 ← SSH 的关口
+python en2tool.py raw "27 1D"     # 第 15 级
+python en2tool.py raw "27 09"     # 第 5 级
 ```
 
 ## 2.2 结果判断表
@@ -154,8 +154,8 @@ python en2tool.py sa --level 11    # 27 15 → 27 16
 **立刻：**
 
 ```bash
-python en2tool.py raw --uds "31 01 A0 B0"
-python en2tool.py raw --uds "31 03 A0 F6"
+python en2tool.py raw "31 01 A0 B0"
+python en2tool.py raw "31 03 A0 F6"
 ```
 
 **然后查 DTC 和端口：**
@@ -349,12 +349,12 @@ sa --level N   →  请求 2N-1，签名，发送 2N
 ## 车机被搞乱状态
 
 ```bash
-python en2tool.py raw --uds "10 03"
-python en2tool.py raw --uds "31 01 0F0C 00"
-python en2tool.py raw --uds "31 01 1003 00"
-python en2tool.py raw --uds "28 00 01"
-python en2tool.py raw --uds "85 01"
-python en2tool.py raw --uds "10 01"
+python en2tool.py raw "10 03"
+python en2tool.py raw "31 01 0F0C 00"
+python en2tool.py raw "31 01 1003 00"
+python en2tool.py raw "28 00 01"
+python en2tool.py raw "85 01"
+python en2tool.py raw "10 01"
 ```
 
 **`31 01 0F0C 00` 是最有效的单条恢复命令。**

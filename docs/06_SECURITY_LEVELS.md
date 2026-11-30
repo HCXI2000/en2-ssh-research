@@ -129,10 +129,10 @@ Ordered by cost. Only the first is free.
 Test them with:
 
 ```bash
-python tools/en2tool.py raw --uds "10 03"
-python tools/en2tool.py raw --uds "27 13"
-python tools/en2tool.py raw --uds "27 15"
-python tools/en2tool.py raw --uds "27 1D"
+python tools/en2tool.py raw "10 03"
+python tools/en2tool.py raw "27 13"
+python tools/en2tool.py raw "27 15"
+python tools/en2tool.py raw "27 1D"
 ```
 
 Interpretation:

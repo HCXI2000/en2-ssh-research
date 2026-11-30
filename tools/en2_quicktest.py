@@ -127,10 +127,11 @@ def step_a(rep, hs):
     rep.w("  VIN        : %s" % (vin or "读取失败"))
     out["vin"] = vin
 
+    # 22 F1 86 -> 62 F1 86 <svk:3> <session:1>   (共 7 字节)
     r = hs.request([0x22, 0xF1, 0x86], timeout=6)
     if r and r[0] == 0x62 and len(r) >= 7:
-        svk = bytes(r[4:7]).hex()
-        sess = r[7] if len(r) >= 8 else None
+        svk = bytes(r[3:6]).hex()
+        sess = r[6]
         rep.w("  SVK        : %s" % svk)
         rep.w("  当前会话   : 0x%02X" % sess if sess is not None else "  ？")
         out["svk"] = svk
