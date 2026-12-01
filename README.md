@@ -96,6 +96,11 @@ tools/
   en2_sids.py                 scan every UDS service ID (finds 0x23/0x3D/0xBB)
   en2_sa_probe.py             probe each SecurityAccess level and try the L3 key
   en2_quicktest.py           run rounds 1-2 end to end and write a report
+  en2_progmode_probe.py      enter programming session via EnergyMode prep
+  en2_len_probe.py           sweep payload lengths for 27 11 / 27 15
+  en2_l3_then_l11.py         unlock L3, then retry level 11
+  en2_sess41.py              try coding session 0x41 and others
+  en2_session_probe.py       probe sessions and all 27 sub-functions
   hsfz_pcap_decode.py         decode a captured FI session into UDS commands
   en2_surface.py              scan sessions / readable DIDs / writable DIDs / routines
   en2_coding_trace.py         read+write coding block 0x3004 (TRACE → opens DLT)

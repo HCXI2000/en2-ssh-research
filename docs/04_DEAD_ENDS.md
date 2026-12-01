@@ -101,6 +101,30 @@ literal `OPT_DEBUG` only appears inside two unrelated shell scripts
 
 ---
 
+## 4b. Measured on the unit, 2026-12-01
+
+The two "untested" items above were finally run. Both came back negative,
+and this is the measurement rather than the reasoning:
+
+| Hypothesis | Result |
+| --- | --- |
+| `0x23` / `0x3D` / `0xBA` / `0xBB` exist | **No.** A full SID sweep found 15
+services and none of these four. `en2_sids.py`'s one-shot write is closed. |
+| `27 13` / `27 1D` exist | **No.** `NRC 0x12` for both. |
+| `27 15` exists | **Yes** — `NRC 0x7E` (right length, wrong session) in the
+programming session. |
+| `27 15` can be reached | **No.** Not from `01`, `03`, `02`, and `41`/`40`/
+`42`/`60`/`61` cannot be entered at all. |
+| L3 is a prerequisite for level 11 | **No.** With `67 12` held, `27 15`
+still answers `0x7E` and `A0B0` still answers `0x33`. |
+
+Full transcript and payload-length sweep in `06_SECURITY_LEVELS.md` §5.
+The tools that produced it are in `tools/`: `en2_quicktest.py`,
+`en2_progmode_probe.py`, `en2_len_probe.py`, `en2_l3_then_l11.py`,
+`en2_sess41.py`.
+
+---
+
 ## 5. Whole-partition replacement
 
 **Why it also fails:** the M4 keeps 32-byte hashes for 21 SWEs in RAM

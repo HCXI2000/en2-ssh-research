@@ -127,17 +127,21 @@ def step_a(rep, hs):
     rep.w("  VIN        : %s" % (vin or "读取失败"))
     out["vin"] = vin
 
-    # 22 F1 86 -> 62 F1 86 <svk:3> <session:1>   (共 7 字节)
+    # 真机实测（2026-12-01）：22 F1 86 -> 62 F1 86 <session:1>，共 4 字节。
+    # mock 返回 7 字节（含 SVK），所以要按长度自适应。
     r = hs.request([0x22, 0xF1, 0x86], timeout=6)
-    if r and r[0] == 0x62 and len(r) >= 7:
-        svk = bytes(r[3:6]).hex()
-        sess = r[6]
-        rep.w("  SVK        : %s" % svk)
-        rep.w("  当前会话   : 0x%02X" % sess if sess is not None else "  ？")
+    if r and r[0] == 0x62 and len(r) >= 4:
+        sess = r[-1]
+        if len(r) >= 7:
+            svk = bytes(r[3:6]).hex()
+        else:
+            svk = None
+        rep.w("  SVK        : %s" % (svk or "（真机不返回 SVK，用 22 F101 读）"))
+        rep.w("  当前会话   : 0x%02X" % sess)
         out["svk"] = svk
         out["session"] = sess
     else:
-        rep.w("  会话读取失败")
+        rep.w("  会话读取失败: %s" % fmt(r, 40) if r else "  会话读取失败")
 
     rep.data["identity"] = out
     return out

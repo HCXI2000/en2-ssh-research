@@ -1,5 +1,13 @@
 # 09 — Car test plan
 
+> **Status 2026-12-01: rounds 1 and 2 have been run on a live unit.**
+> Results are in `06_SECURITY_LEVELS.md` §5 and `04_DEAD_ENDS.md` §4b.
+> Summary: no memory services, `27 15` exists but is unreachable, and L3
+> does not help. What is left below is still worth running on *another*
+> unit — EE0002 builds differ — but on VIN `WBA1A3102CE928348` the free
+> path is closed.
+
+
 Everything that is still unverified, in the order it should be tried, with the
 interpretation table for each result. This is the document to take to the car.
 

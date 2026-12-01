@@ -1,4 +1,4 @@
-# 06 — SecurityAccess levels, and the real SSH sequence
+﻿# 06 — SecurityAccess levels, and the real SSH sequence
 
 This is the document that changed everything. Read it before attempting anything
 else.
@@ -150,7 +150,139 @@ is itself worth knowing.
 
 ---
 
-## 5. What the M4 firmware reveals about level 15
+## 5. Measured on the unit, 2026-12-01
+
+Everything above was reasoning and second-hand reports. This section is what a
+live EE0002 actually answered, run with `tools/en2_quicktest.py` and a series of
+targeted probes. Unit: VIN `WBA1A3102CE928348`, session `0x01` at rest,
+`169.254.121.54:6801` reachable.
+
+### 5.1 No memory services exist
+
+A full SID sweep (`0x00`–`0xFF`, minimal payload) found **15** services:
+
+```
+0x10 0x11 0x14 0x19 0x22 0x27 0x28 0x2E 0x31 0x34 0x35 0x36 0x37 0x85 0x86
+```
+
+**`0x23`, `0x3D`, `0xBA` and `0xBB` are absent.** `en2_sids.py`'s hoped-for
+one-shot — a direct memory write to `0x01147C` — is **not available on this
+unit**. That avenue is closed with evidence, not inference.
+
+### 5.2 `27 11` works, but only in programming session, with a 4-byte tester id
+
+In sessions `0x01` and `0x03`, *every* `27` sub-function returns `0x7F`
+(serviceNotSupportedInActiveSession). The service is not offered there at all.
+
+The programming session requires the full EnergyMode preparation sequence, and
+with it `10 02` succeeds:
+
+```
+10 03                 -> 50 03 00 32 01 f4
+31 01 0F0C 03         -> 71 01 0f 0c      EnergyMode = Flash
+22 100A               -> 62 10 0a 03      confirmed
+85 02                 -> c5 02
+28 01 01              -> 68 01
+31 01 1003 01         -> 71 01 10 03
+22 100E               -> 62 10 0e 01      ExtendedMode = 01
+10 03                 -> 50 03 00 32 01 f4
+10 02                 -> 50 02 00 32 01 f4   ★ programming session
+22 F1 86              -> 62 f1 86 02          confirmed
+```
+
+**Payload length matters, and only one length is accepted.** Sweeping it:
+
+| payload | `27 11` result |
+| --- | --- |
+| `27 11` (2 B) | `NRC 0x13` incorrectLength |
+| `27 11 0000` (4 B) | `NRC 0x13` |
+| **`27 11 00000000` (6 B)** | **`67 11 <seed:8>`** ✅ |
+| `27 11` + 6 B (8 B) | `NRC 0x13` |
+| `27 11` + 8 B (10 B) | `NRC 0x13` |
+
+and the L3 signature is accepted:
+
+```
+27 11 00000000  -> 67 11 64 b7 03 a4 0c f9 28 fc
+27 12 <134 B>   -> 67 12
+```
+
+**So the documented L3 algorithm is confirmed correct against this exact unit.**
+That is the one thing in this repository that is now verified end-to-end.
+
+### 5.3 `27 15` exists but is unreachable
+
+The interesting result. In the programming session, with the correct 6-byte
+length:
+
+| sub-function | response | meaning |
+| --- | --- | --- |
+| `27 11` (level 9) | `67 11 <seed>` | available |
+| **`27 15` (level 11)** | **`NRC 0x7E`** | **exists, but this sub-function is not supported in this session** |
+| `27 13` (level 10) | `NRC 0x12` | does not exist |
+| `27 1D` (level 15) | `NRC 0x12` | does not exist |
+| `27 01`, `27 03`, `27 09` | `NRC 0x12` | do not exist |
+
+`0x13` vs `0x7E` is the useful distinction: `0x13` means the length was wrong,
+`0x7E` means the length was right and the sub-function is still refused. So
+**`27 15` is a real, implemented sub-function** — it is simply never unlocked in
+any session a tester can reach.
+
+### 5.4 Unlocking L3 does not unlock level 11
+
+Sequence run: enter programming, `27 11`/`27 12` (L3 unlocked, `67 12`
+returned), then immediately:
+
+```
+27 15 00000000      -> NRC 0x7E      still refused
+31 01 A0 B0         -> NRC 0x33      still securityDenied
+31 03 A0 F6         -> NRC 0x31      requestOutOfRange
+31 01 A0 FD         -> NRC 0x22      conditionsNotCorrect
+```
+
+**So level 11 is not a successor level to L3.** Holding the flash authorisation
+buys nothing for the SSH routine. This kills the "maybe L3 is a prerequisite"
+hypothesis with a direct measurement.
+
+### 5.5 No other session accepts it
+
+Each of these was attempted from the extended session, after EnergyMode
+preparation where applicable:
+
+```
+10 41  -> NRC 0x22     10 40  -> NRC 0x22     10 42  -> NRC 0x22
+10 60  -> NRC 0x22     10 61  -> NRC 0x22
+```
+
+None can be entered. In session `0x03` with EnergyMode=Flash both `27 11` and
+`27 15` answer `NRC 0x22` (conditionsNotCorrect) rather than `0x7F`, i.e. the
+service is recognised but the state is wrong — and there is no further state we
+can reach.
+
+### 5.6 A note on `22 F1 86`
+
+On this unit `22 F1 86` answers **`62 F1 86 <session>` — four bytes**, no SVK.
+The mock and an earlier version of `en2_quicktest.py` both assumed seven bytes
+(`<svk:3><session>`). Read `22 F101` for SVK; read `22 F186` for the session
+byte only.
+
+### 5.7 What this settles
+
+| Question | Answer, measured |
+| --- | --- |
+| Do `0x23`/`0x3D`/`0xBA`/`0xBB` exist? | **No** |
+| Is `27 11` (L3) as documented? | **Yes, fully verified** |
+| Does `27 13` / `27 1D` exist? | **No** |
+| Does `27 15` exist? | **Yes — but unreachable in every session** |
+| Does L3 unlock level 11? | **No** |
+| Does `A0B0` work with L3 held? | **No — still NRC 0x33** |
+
+**The free path is closed on this unit, and it is closed by measurement rather
+than by reasoning. What remains is the vendor code.**
+
+---
+
+## 6. What the M4 firmware reveals about level 15
 
 Static analysis of `m4.bin` (the Cortex-M4 IPE image) found **two parallel
 SecurityAccess code paths**, distinguished only by their log strings.
@@ -202,7 +334,7 @@ Disassemble `.text` as **Thumb** (`CS_MODE_THUMB`); it is 501 133 instructions.
 
 ---
 
-## 6. The vendor path, for reference
+## 7. The vendor path, for reference
 
 Feature Installer flow, from static analysis of `Feature_Installer.exe`
 (120 MB .NET single-file bundle):
