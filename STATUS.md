@@ -142,7 +142,6 @@ otherwise.
 | Framebuffer capture | ❌ | `/dev/fb0` is 800x480 stride **4096** and reads back all zeros — the compositor uses DRM planes |
 | Screen capture that works | ✅ | `LayerManagerControl dump screen 0 to <file>` → PNG 800x480 |
 | HMI plugin directory | ✅ | `/opt/hmi/data/ro/hmiplugins` on `R2144B1R` (not `Plugins`) |
-| CJK rendering | ✅ | the latin TTFs have **zero** CJK glyphs; the HMI falls back to `common/font/china.dat` + `china.bp3` automatically |
 | Plugin XML checksums | ✅ | `MD5SUMS` is only used by `setup.sh` at install time; the runtime `.so` does not verify |
 
 ## 11. What is still genuinely open

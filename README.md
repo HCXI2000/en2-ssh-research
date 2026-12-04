@@ -123,16 +123,8 @@ Once SSH was up, the rest of this repository is about using it.
 | --- | --- |
 | Verify the activation is persistent, and find where it lives | [`docs/13_NOR_PERSISTENCE.md`](docs/13_NOR_PERSISTENCE.md) |
 | Back the unit up before touching anything | [`docs/13_NOR_PERSISTENCE.md`](docs/13_NOR_PERSISTENCE.md#backup) |
-| Install iDriveDeck on a firmware it does not officially support | [`docs/14_IDRIVEDECK.md`](docs/14_IDRIVEDECK.md) |
-| Localise the iDriveDeck menus (any language, incl. CJK) | [`docs/16_I18N.md`](docs/16_I18N.md) |
 | Screenshot the iDrive screen from the PC | [`docs/15_SCREENSHOT_AND_REBOOT.md`](docs/15_SCREENSHOT_AND_REBOOT.md) |
 | Reboot the unit from software (and why the obvious ways fail) | [`docs/15_SCREENSHOT_AND_REBOOT.md`](docs/15_SCREENSHOT_AND_REBOOT.md#reboot) |
-
-This is the actual result — five iDriveDeck menus on a **My Vehicle** screen that
-never had them, on a firmware iDriveDeck does not officially support, with the
-menu text localised to Chinese:
-
-![My Vehicle with iDriveDeck menus, in Chinese](images/entrynav2-idrivedeck-zh.png)
 
 Three commands worth having on hand:
 
@@ -170,9 +162,7 @@ docs/
   11_ROUTINE_DISPATCH.md      where A0B0 is (not) dispatched
   12_FI_ACTIVATION.md         NEW: what the paid activation does, and what we measured
   13_NOR_PERSISTENCE.md       NEW: the NOR record, and how to back up the unit
-  14_IDRIVEDECK.md            NEW: iDriveDeck on an unsupported EntryNav2 firmware
   15_SCREENSHOT_AND_REBOOT.md NEW: screenshot + reboot + HMI restart pitfalls
-  16_I18N.md                  NEW: localising the plugin menus
 tools/
   en2tool.py                  HSFZ/UDS client (sessions, dids, routines, sa, ssh)
   en2_sids.py                 scan every UDS service ID
@@ -195,7 +185,6 @@ tools/
   en2_ssh_recon.py            NEW: one-shot system recon over SSH
   en2_backup.py               NEW: full unit backup (NOR + partitions + filesystems)
   en2_screen.py               NEW: screenshot the iDrive screen to the PC
-  i18n_translate.py           NEW: translate the plugin XML text attributes
 hardware/
   README.md                   board photos, component map, what is NOT on the PCB
   pcb-top.jpg / pcb-bottom.jpg
@@ -367,9 +356,6 @@ The most useful things you can send now:
    outcome (the NOR record) but not the wire traffic of `27 15` / `A0B0`.
 2. **The output of `en2_sids.py`** from a different EntryNav2 unit (any i-level,
    any region) - we have one unit's worth of data.
-3. **Whether iDriveDeck works on your firmware.** The `Plugins` vs `hmiplugins`
-   difference is tracked in [`docs/14_IDRIVEDECK.md`](docs/14_IDRIVEDECK.md); add
-   your firmware code and result.
 
 Open an issue with any of those.
 
